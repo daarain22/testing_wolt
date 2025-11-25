@@ -1,1 +1,455 @@
-<!-- placeholder: full code is in canvas, insert manually -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WOLT Automations — Stellar Clone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+    :root{
+      --accent-a:#6e4ff5;
+      --accent-b:#a78bfa;
+      --bg-1:#05060d;
+      --bg-2:#071127;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      color:#eaf0ff;
+      background:linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* STARFIELD */
+    .star-layer{
+      position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat;
+    }
+    .star-1{
+      background-image:radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px);
+      background-size:140px 140px;opacity:0.06;filter:blur(.6px);
+    }
+    .star-2{
+      background-image:radial-gradient(rgba(167,139,250,0.9) 1px, transparent 1px);
+      background-size:320px 320px;opacity:0.04;filter:blur(1px);
+    }
+    .star-3{
+      background-image:radial-gradient(rgba(167,139,250,0.25) 1px, transparent 1px);
+      background-size:640px 640px;opacity:0.02;filter:blur(2px);
+    }
+
+    /* HEADER */
+    header{
+      position:fixed;left:0;right:0;top:18px;z-index:40;
+      display:flex;justify-content:center;
+    }
+    .nav{
+      width:100%;max-width:1180px;
+      padding:10px 20px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.04);
+      display:flex;align-items:center;justify-content:space-between;
+      backdrop-filter:blur(6px);
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent-a),var(--accent-b));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;color:white;
+    }
+    .brand-title{font-weight:700}
+    .links{display:flex;gap:20px;align-items:center}
+    .links a{
+      color:rgba(234,240,255,0.9);
+      font-weight:600;text-decoration:none;
+      transition:.2s;
+    }
+    .links a:hover{color:var(--accent-b);transform:translateY(-3px)}
+    .cta-small{
+      padding:10px 14px;border-radius:10px;
+      background:linear-gradient(90deg,var(--accent-b),var(--accent-a));
+      color:white;font-weight:700;
+    }
+    @media (max-width:900px){.links{display:none}}
+
+    /* HERO */
+    .hero{
+      min-height:78vh;padding:130px 20px 60px;
+      display:flex;align-items:center;justify-content:center;
+      position:relative;z-index:10;
+    }
+    .hero-inner{
+      max-width:1180px;width:100%;
+      display:grid;grid-template-columns:1fr 460px;
+      gap:36px;align-items:center;
+    }
+    @media (max-width:1100px){
+      .hero-inner{grid-template-columns:1fr}
+      .hero{padding-top:110px}
+    }
+
+    .eyebrow{
+      display:inline-block;padding:6px 12px;border-radius:999px;
+      background:linear-gradient(90deg, rgba(167,139,250,0.09), rgba(124,58,237,0.06));
+      color:var(--accent-b);font-weight:700;font-size:13px;
+    }
+    .headline{
+      font-size:clamp(34px,5.4vw,56px);
+      line-height:1.02;margin-top:18px;
+      font-weight:800;color:white;
+    }
+    .lead{
+      margin-top:18px;color:rgba(234,240,255,0.9);
+      max-width:680px;
+    }
+
+    /* TYPING */
+    .typing{
+      display:inline-block;white-space:nowrap;overflow:hidden;
+      border-right:3px solid var(--accent-b);
+      animation:typing 2.8s steps(40,end) 0.5s 1 both, blink .8s step-end infinite;
+    }
+    @keyframes typing{from{width:0}to{width:100%}}
+    @keyframes blink{50%{border-color:transparent}}
+
+    .hero-ctas{
+      margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;
+    }
+    .btn-primary{
+      padding:12px 18px;border-radius:999px;
+      background:linear-gradient(90deg,var(--accent-b),var(--accent-a));
+      font-weight:700;color:white;
+      box-shadow:0 14px 40px rgba(110,79,245,0.14);
+      transition:.16s;
+    }
+    .btn-primary:hover{transform:translateY(-4px)}
+    .btn-ghost{
+      padding:10px 14px;border-radius:10px;
+      border:1px solid rgba(255,255,255,0.05);
+      color:rgba(234,240,255,0.9);
+    }
+
+    /* PREVIEW PANEL */
+    .preview{
+      border-radius:14px;padding:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 18px 50px rgba(2,6,23,0.7);
+    }
+    .preview-top{
+      height:220px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent-a),var(--accent-b));
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:700;
+    }
+    .preview-row{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .preview-item{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px;border-radius:10px;
+      background:rgba(255,255,255,0.01);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    /* GRADIENT BAND + BLOBS */
+    .band{
+      position:relative;margin-top:36px;padding:22px;border-radius:12px;
+      background:linear-gradient(90deg,rgba(110,79,245,0.06),rgba(167,139,250,0.04));
+      overflow:hidden;
+    }
+    .blob{
+      position:absolute;border-radius:50%;filter:blur(40px);
+      opacity:0.45;mix-blend-mode:screen;
+    }
+    .blob.a{
+      width:420px;height:420px;left:-120px;top:-120px;
+      background:radial-gradient(circle at 30% 30%,var(--accent-a),transparent 40%);
+    }
+    .blob.b{
+      width:320px;height:320px;right:-80px;bottom:-80px;
+      background:radial-gradient(circle at 30% 30%,var(--accent-b),transparent 40%);
+    }
+
+    /* REVEAL */
+    .reveal{
+      opacity:0;transform:translateY(18px);
+      transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.2,1);
+    }
+    .reveal.visible{opacity:1;transform:none}
+
+    /* SERVICES */
+    .services{padding:72px 20px}
+    .services-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+    }
+    @media (max-width:900px){.services-grid{grid-template-columns:1fr}}
+    .service{
+      background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+      padding:18px;border-radius:12px;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 10px 30px rgba(2,6,23,0.5);
+    }
+
+    footer{padding:40px 20px;color:rgba(234,240,255,0.8)}
+    .muted{color:rgba(234,240,255,0.6)}
+  </style>
+</head>
+<body>
+
+  <!-- STAR LAYERS -->
+  <div class="star-layer star-1"></div>
+  <div class="star-layer star-2"></div>
+  <div class="star-layer star-3"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav mx-auto">
+      <div class="brand">
+        <div class="logo">W</div>
+        <div class="brand-title">WOLT <span class="muted">Automations</span></div>
+      </div>
+      <div class="links">
+        <a href="#services">Services</a>
+        <a href="#projects">Projects</a>
+        <a class="cta-small" href="#contact">Get In Touch</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main class="hero">
+    <div class="hero-inner mx-auto">
+      <div>
+        <span class="eyebrow">AI • AUTOMATION</span>
+
+        <h1 class="headline reveal" style="transition-delay:60ms">
+          <span class="typing">
+            WOLT Automations — Innovate. Automate. Achieve.
+          </span>
+        </h1>
+
+        <p class="lead reveal" style="transition-delay:140ms">
+          We design and ship AI-driven automations: voice agents, full e-commerce deployments, SEO pipelines and custom AI applications that scale operations and reduce manual effort.
+        </p>
+
+        <div class="hero-ctas reveal" style="transition-delay:260ms">
+          <button class="btn-primary">Start Automation Audit</button>
+          <button class="btn-ghost">See Services</button>
+        </div>
+
+        <div class="muted reveal" style="transition-delay:360ms">
+          Trusted by product teams, founders, and growth marketers.
+        </div>
+
+        <div class="band reveal" style="transition-delay:420ms">
+          <div class="blob a"></div>
+          <div class="blob b"></div>
+
+          <div style="position:relative;z-index:2;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <div style="min-width:220px">
+              <div style="font-weight:700">Automation Audit</div>
+              <div class="muted">45% faster onboarding</div>
+            </div>
+            <div style="min-width:220px">
+              <div style="font-weight:700">E-commerce Setup</div>
+              <div class="muted">Shopify + payments</div>
+            </div>
+            <div style="min-width:220px">
+              <div style="font-weight:700">Support Bots</div>
+              <div class="muted">24/7 ticket triage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PREVIEW PANEL -->
+      <div>
+        <div class="preview reveal" style="transition-delay:300ms">
+          <div class="preview-top">Project Snapshot</div>
+
+          <div class="preview-row">
+            <div class="preview-item">
+              <div class="muted">Shopify Deployment</div>
+              <div class="text-sm">Live</div>
+            </div>
+
+            <div class="preview-item">
+              <div class="muted">Voice Agent</div>
+              <div class="text-sm">Active</div>
+            </div>
+
+            <div class="preview-item">
+              <div class="muted">SEO Automation</div>
+              <div class="text-sm">Running</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SERVICES -->
+  <section id="services" class="services">
+    <div class="max-w-1100 mx-auto px-4">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl font-extrabold">Our High-Impact Automation Services</h2>
+        <p class="muted mt-2">We blend design, engineering and AI to ship automations that matter.</p>
+      </div>
+
+      <div class="services-grid">
+
+        <div class="service reveal" style="transition-delay:80ms">
+          <div class="text-purple-300 text-2xl">⚙️</div>
+          <h3 class="font-bold text-white mt-3">Web & E-Commerce Platform Design</h3>
+          <p class="mt-2 muted text-sm">Storefronts with payment gateway, inventory and automated order flows.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:140ms">
+          <div class="text-purple-300 text-2xl">🤖</div>
+          <h3 class="font-bold text-white mt-3">Intelligent Business Automation</h3>
+          <p class="mt-2 muted text-sm">Voice agents, scheduling automations and intelligent ticketing flows.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:200ms">
+          <div class="text-purple-300 text-2xl">💻</div>
+          <h3 class="font-bold text-white mt-3">Custom AI App Development</h3>
+          <p class="mt-2 muted text-sm">Summarizers, sentiment analysis and knowledge-base chatbots.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:260ms">
+          <div class="text-purple-300 text-2xl">📈</div>
+          <h3 class="font-bold text-white mt-3">SEO Content & Audit Automation</h3>
+          <p class="mt-2 muted text-sm">Automated audits and content generation for improved organic traffic.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:320ms">
+          <div class="text-purple-300 text-2xl">🎨</div>
+          <h3 class="font-bold text-white mt-3">Logo & Brand Identity</h3>
+          <p class="mt-2 muted text-sm">Multiple brand concepts and logo variations delivered fast.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:380ms">
+          <div class="text-purple-300 text-2xl">🎥</div>
+          <h3 class="font-bold text-white mt-3">UGC & Video Ad Creation</h3>
+          <p class="mt-2 muted text-sm">High-converting creatives & multi-variant campaigns.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="py-20">
+    <div class="max-w-1100 mx-auto px-4">
+
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-extrabold">Validated Automation Projects</h2>
+        <p class="muted mt-2">Examples of real business impact.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <div class="service reveal" style="transition-delay:80ms">
+          <h4 class="font-bold text-purple-300">AI-Powered Appointment Voice Agent</h4>
+          <p class="mt-2 muted text-sm">Automated scheduling with reporting and analytics.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:140ms">
+          <h4 class="font-bold text-purple-300">Automated Content Ranking System</h4>
+          <p class="mt-2 muted text-sm">Content audits and optimized article pipelines.</p>
+        </div>
+
+        <div class="service reveal" style="transition-delay:200ms">
+          <h4 class="font-bold text-purple-300">Customer Query → CRM Ticket AI</h4>
+          <p class="mt-2 muted text-sm">Sentiment-aware ticket creation and prioritization.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-12 text-center">
+    <div class="max-w-2xl mx-auto">
+      <h3 class="text-2xl font-extrabold">The Future of Business is Automated</h3>
+      <p class="muted mt-2">Request a strategic consultation and roadmap tailored to your operations.</p>
+      <div class="mt-6">
+        <a class="btn-primary" href="#contact">Request a Free Consultation</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="max-w-1100 mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <div class="font-bold">WOLT Automations</div>
+        <div class="muted text-xs mt-2">Innovate • Automate • Achieve</div>
+      </div>
+      <div>
+        <div class="font-semibold">Quick Links</div>
+        <ul class="mt-2 text-sm muted">
+          <li class="mt-1"><a href="#services">Services</a></li>
+          <li class="mt-1"><a href="#projects">Projects</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-semibold">Contact</div>
+        <div class="muted text-sm mt-2">contact@wolt-automations.com</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+
+      /* REVEALS */
+      const items = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting){
+            en.target.classList.add('visible');
+            io.unobserve(en.target);
+          }
+        });
+      },{threshold:0.12});
+      items.forEach(i=>io.observe(i));
+
+      /* STAR TWINKLE */
+      const layers = document.querySelectorAll('.star-layer');
+      let s=0;
+      function twinkle(){
+        s+=0.01;
+        layers.forEach((l,idx)=>{
+          l.style.opacity = (0.02 + Math.abs(Math.sin(s*(0.2+idx*0.15)))*0.06).toFixed(2);
+        });
+        requestAnimationFrame(twinkle);
+      }
+      requestAnimationFrame(twinkle);
+
+      /* BLOBS FLOAT */
+      const blobs = document.querySelectorAll('.blob');
+      let t=0;
+      function floatBlobs(){
+        t+=0.012;
+        blobs.forEach((b,i)=>{
+          b.style.transform =
+            `translateY(${Math.sin(t*(1+i*0.7))*6}px)
+             translateX(${Math.cos(t*(1.2+i*0.6))*6}px)`;
+        });
+        requestAnimationFrame(floatBlobs);
+      }
+      requestAnimationFrame(floatBlobs);
+
+    });
+  </script>
+
+</body>
+</html>
